@@ -80,7 +80,10 @@ class BoundaryConditionMaterial(BoundaryCondition):
                 = getattr(boundary_conditions, face_location)
             for i, boundary_conditions_face in enumerate(boundary_conditions_face_tuple):            
                 boundary_type = boundary_conditions_face.boundary_type
-                if boundary_type == "OPPOSITIONCONTROLWALL":
+                if boundary_type in (
+                    "OPPOSITIONCONTROLWALL",
+                    "ISOTHERMALOPPOSITIONCONTROLWALL",
+                ):
                     assert len(boundary_conditions_face_tuple) == 1
                     assert face_location in ("south", "north")
 
@@ -909,7 +912,7 @@ class BoundaryConditionMaterial(BoundaryCondition):
 
         if boundary_type in (
             "OPPOSITIONCONTROLWALL",
-            "ISOTHERMALOPPOSITIONCONTROLWALL"
+            "ISOTHERMALOPPOSITIONCONTROLWALL",
         ):
             wall_normal_index = self.domain_information.face_location_to_axis_index[face_location]
             ids_velocity = self.equation_information.ids_velocity

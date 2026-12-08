@@ -62,7 +62,7 @@ class BoundaryConditionTemperature(BoundaryCondition):
             for boundary_conditions_face in boundary_conditions_face_tuple:
 
                 boundary_type = boundary_conditions_face.boundary_type
-                if boundary_type in ["ISOTHERMALWALL", "ISOTHERMALMASSTRANSFERWALL"]:
+                if "ISOTHERMAL" in boundary_type:
                     wall_temperature_callable = boundary_conditions_face.wall_temperature_callable
                     halos = self.wall_temperature(
                         temperature,
