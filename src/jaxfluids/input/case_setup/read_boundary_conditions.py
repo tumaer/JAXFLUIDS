@@ -233,26 +233,37 @@ def read_boundary_condition_face(
 
     elif "WALL" in boundary_type:
         if "OPPOSITIONCONTROL" in boundary_type:
-            assert face_location in ("south", "north")
-            
-            path_opposition_control = get_path_to_key(basepath, "opposition_control")
-            opposition_control_setup = get_setup_value(
-                boundary_conditions_face_case_setup, "opposition_control", 
-                path_opposition_control, dict, is_optional=False)
-            path = get_path_to_key(path_opposition_control, "amplitude")
-            amplitude = get_setup_value(
-                opposition_control_setup, "amplitude", 
-                path, float, is_optional=False,
-                numerical_value_condition=(">", 0.0)
+            assert_str = (
+                f"Boundary type {boundary_type:s} at {basepath:s} "
+                "is only supported at south and north faces."
             )
-            path = get_path_to_key(path_opposition_control, "distance_sensing_plane")
-            distance_sensing_plane = get_setup_value(
-                opposition_control_setup, "distance_sensing_plane", 
-                path, float, is_optional=False,
-                numerical_value_condition=(">", 0.0)
-            )
-            distance_sensing_plane = unit_handler.non_dimensionalize(distance_sensing_plane, "length")
-            opposition_control = OppositionControlSetup(amplitude, distance_sensing_plane)
+            assert_case(face_location in ("south", "north"), assert_str)
+
+            # NOTE PARAMETERIZED variants take the wall-normal velocity
+            # from ml_setup parameters, no opposition_control setup needed
+            if "PARAMETERIZED" not in boundary_type:
+                path_opposition_control = get_path_to_key(basepath, "opposition_control")
+                opposition_control_setup = get_setup_value(
+                    boundary_conditions_face_case_setup,
+                    "opposition_control",
+                    path_opposition_control,
+                    dict,
+                    is_optional=False,
+                )
+                path = get_path_to_key(path_opposition_control, "amplitude")
+                amplitude = get_setup_value(
+                    opposition_control_setup, "amplitude",
+                    path, float, is_optional=False,
+                    numerical_value_condition=(">", 0.0)
+                )
+                path = get_path_to_key(path_opposition_control, "distance_sensing_plane")
+                distance_sensing_plane = get_setup_value(
+                    opposition_control_setup, "distance_sensing_plane",
+                    path, float, is_optional=False,
+                    numerical_value_condition=(">", 0.0)
+                )
+                distance_sensing_plane = unit_handler.non_dimensionalize(distance_sensing_plane, "length")
+                opposition_control = OppositionControlSetup(amplitude, distance_sensing_plane)
 
         else:
 
